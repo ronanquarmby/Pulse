@@ -1,0 +1,22 @@
+{
+  "name": "@pulse/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "start": "tsx src/index.ts",
+    "work": "tsx src/index.ts --work"
+  },
+  "dependencies": {
+    "@pulse/core": "workspace:*",
+    "@pulse/creative": "workspace:*",
+    "@supabase/supabase-js": "^2.120.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

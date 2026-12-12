@@ -1,0 +1,48 @@
+{
+  "name": "@pulse/creative",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./images": {
+      "types": "./src/images.ts",
+      "default": "./src/images.ts"
+    },
+    "./overlay": {
+      "types": "./src/overlay.ts",
+      "default": "./src/overlay.ts"
+    },
+    "./render": {
+      "types": "./src/render.ts",
+      "default": "./src/render.ts"
+    },
+    "./storage": {
+      "types": "./src/storage.ts",
+      "default": "./src/storage.ts"
+    },
+    "./generation-media": {
+      "types": "./src/generation-media.ts",
+      "default": "./src/generation-media.ts"
+    },
+    "./live-image": {
+      "types": "./src/live-image.ts",
+      "default": "./src/live-image.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1004.0",
+    "@aws-sdk/s3-request-presigner": "^3.1004.0",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "typescript": "^5.9.3"
+  }
+}

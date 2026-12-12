@@ -1,0 +1,11 @@
+@import "tailwindcss";
+@import "@pulse/ui/styles.css";
+
+@theme inline {
+  --color-canvas: var(--pulse-canvas);
+  --color-surface: var(--pulse-surface);
+  --color-ink: var(--pulse-ink);
+  --color-muted: var(--pulse-muted);
+  --color-blue: var(--pulse-blue);
+  --font-sans: var(--font-manrope, ui-sans-serif), system-ui, sans-serif;
+}

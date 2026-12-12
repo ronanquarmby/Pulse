@@ -1,0 +1,42 @@
+{
+  "name": "@pulse/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./content": {
+      "types": "./src/content.ts",
+      "default": "./src/content.ts"
+    },
+    "./generation": {
+      "types": "./src/generation.ts",
+      "default": "./src/generation.ts"
+    },
+    "./assets": {
+      "types": "./src/assets.ts",
+      "default": "./src/assets.ts"
+    },
+    "./meta": {
+      "types": "./src/meta.ts",
+      "default": "./src/meta.ts"
+    },
+    "./profile": {
+      "types": "./src/profile.ts",
+      "default": "./src/profile.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

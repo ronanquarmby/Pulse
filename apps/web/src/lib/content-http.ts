@@ -1,0 +1,162 @@
+import { isAuthConfigured } from "./supabase/config";
+import { createSupabaseServer } from "./supabase/server";
+
+const statuses: Record<string, number> = {
+  unauthorized: 401,
+  forbidden: 403,
+  not_found: 404,
+  revision_conflict: 409,
+  immutable_post: 409,
+  unavailable: 503,
+  state_mismatch: 403,
+  meta_not_configured: 503,
+  confirmation_required: 400,
+  already_published: 409,
+  already_sending: 409,
+  needs_review: 409,
+  not_approved: 409,
+  test_page_only: 403,
+  wrong_page: 403,
+  ambiguous_publish: 409,
+  meta_denied: 502,
+  token_refused: 403,
+};
+
+export function apiError(code: string, message: string, status = statuses[code] ?? 400) {
+  return Response.json(
+    { error: { code, message, request_id: crypto.randomUUID() } },
+    { status },
+  );
+}
+
+export function databaseError(error: { message: string }) {
+  const known = [
+    "unauthorized",
+    "forbidden",
+    "not_found",
+    "revision_conflict",
+    "immutable_post",
+    "cross_brand_asset",
+    "asset_required",
+    "asset_not_ready",
+    "aspect_mismatch",
+    "forbidden_words",
+    "caption_too_long",
+    "not_approvable",
+    "validation",
+    "insufficient_credits",
+    "org_daily_cap",
+    "project_daily_cap",
+    "monthly_cap",
+    "project_total_cap",
+    "kill_switch",
+    "rate_limited",
+    "duplicate_request",
+    "not_running",
+    "billable_ai_disabled",
+    "rights_required",
+    "invalid_image",
+    "mime_mismatch",
+    "file_too_large",
+    "image_too_large",
+    "overlay_too_long",
+    "expired",
+    "state_not_found",
+    "state_replayed",
+    "state_expired",
+    "state_mismatch",
+    "insufficient_page_task",
+    "page_unavailable",
+    "one_page_only",
+    "token_refused",
+    "meta_denied",
+    "meta_publish_disabled",
+    "meta_not_configured",
+    "already_scheduled",
+    "not_approved",
+    "not_scheduled",
+    "due_in_past",
+    "invalid_timezone",
+    "ambiguous_time",
+    "missing_time",
+    "confirmation_required",
+    "already_published",
+    "already_sending",
+    "needs_review",
+    "test_page_only",
+    "wrong_page",
+    "ambiguous_publish",
+  ];
+  const code = [...known].sort((left, right) => right.length - left.length).find((item) => error.message.includes(item)) ?? "validation";
+  const messages: Record<string, string> = {
+    unauthorized: "Sign in required.",
+    forbidden: "This action needs a higher role in the organization.",
+    not_found: "That record was not found.",
+    revision_conflict: "Someone else saved this post. Reload it and try again.",
+    immutable_post: "A published post cannot be changed.",
+    cross_brand_asset: "That image belongs to a different brand.",
+    asset_required: "Approval needs a ready image.",
+    asset_not_ready: "The image is not ready.",
+    aspect_mismatch: "The image does not match the brand aspect ratio.",
+    forbidden_words: "The caption uses a word this brand does not allow.",
+    caption_too_long: "The caption is longer than this brand allows.",
+    not_approvable: "Only a draft or a review post can be approved.",
+    validation: "Those details are not valid.",
+    insufficient_credits: "There are not enough credits for this hold.",
+    org_daily_cap: "This organization has reached its daily AI limit.",
+    project_daily_cap: "The project has reached its daily AI limit of $4.",
+    monthly_cap: "The project has reached its monthly AI limit.",
+    project_total_cap: "The project has reached the $120 AI test budget.",
+    kill_switch: "AI jobs are paused by the cost kill switch.",
+    rate_limited: "Too many generation requests. Wait a minute and try again.",
+    duplicate_request: "That request key is already used by another brand.",
+    not_running: "That job is not running.",
+    billable_ai_disabled: "Billable models are off.",
+    rights_required: "Confirm that you have the right to use this image.",
+    invalid_image: "That file is not a readable JPEG, PNG, or WebP image.",
+    mime_mismatch: "The file extension does not match the image data.",
+    file_too_large: "Images must be 8 MB or smaller.",
+    image_too_large: "That image is larger than the allowed dimensions.",
+    overlay_too_long: "That overlay text does not fit. Shorten it without changing the words you want to keep.",
+    expired: "That image link has expired.",
+    state_not_found: "That Facebook connection request was not found.",
+    state_replayed: "That Facebook connection request was already used.",
+    state_expired: "That Facebook connection request expired. Start it again.",
+    state_mismatch: "That Facebook connection request belongs to a different sign-in.",
+    insufficient_page_task: "That Page is missing the Create content task.",
+    page_unavailable: "That Page cannot be connected.",
+    one_page_only: "This organization already has a connected Page.",
+    token_refused: "Facebook refused the connection request.",
+    meta_denied: "Facebook login was cancelled.",
+    meta_publish_disabled: "Publishing to Facebook is off. Nothing was sent.",
+    confirmation_required: "Confirm this one post before it can be sent.",
+    already_published: "That post was already published. It was not sent again.",
+    already_sending: "That post is already being sent. It was not sent again.",
+    needs_review: "The result was unclear, so this post was not sent again.",
+    test_page_only: "Only the test Page can receive this post. Nothing was sent.",
+    wrong_page: "That Page is not the test Page. Nothing was sent.",
+    ambiguous_publish: "The result was unclear, so this post was not sent again.",
+    meta_not_configured: "Facebook connection is not set up on the server.",
+    already_scheduled: "This post is already scheduled.",
+    not_approved: "Approve the post before it can be scheduled.",
+    not_scheduled: "Only a scheduled post can be moved back to approved.",
+    due_in_past: "Pick a time at least a minute from now.",
+    invalid_timezone: "That timezone is not valid.",
+    ambiguous_time: "That time happens twice when the clocks change. Pick a different minute.",
+    missing_time: "That time does not exist when the clocks change. Pick a different minute.",
+    cost_not_listed: "That combination does not have a listed price.",
+  };
+  return apiError(code, messages[code] ?? "Those details are not valid.");
+}
+
+export async function requireSession() {
+  if (!isAuthConfigured(process.env)) {
+    return { error: apiError("unavailable", "Sign-in is not enabled.", 503) };
+  }
+  const supabase = await createSupabaseServer();
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) {
+    return { error: apiError("unauthorized", "Sign in required.", 401) };
+  }
+  return { supabase, user: data.user };
+}

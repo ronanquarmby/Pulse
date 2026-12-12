@@ -65,10 +65,16 @@ web_modules/
 # Yarn Integrity file
 .yarn-integrity
 
+# Local private image store used when R2 is not configured
+.data/
+
 # dotenv environment variable files
 .env
 .env.*
 !.env.example
+
+# Local HTTPS certificate for the dev server. The key must stay off git.
+apps/web/certificates/
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
@@ -155,3 +161,9 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/

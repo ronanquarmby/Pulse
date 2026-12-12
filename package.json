@@ -1,0 +1,29 @@
+{
+  "name": "pulse",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@10.15.1",
+  "pnpm": {
+    "onlyBuiltDependencies": ["sharp"]
+  },
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "vitest run",
+    "build": "pnpm -r --if-present build",
+    "test:e2e": "pnpm --filter @pulse/web test:e2e",
+    "check:safety": "node infra/scripts/check-safety.mjs"
+  },
+  "devDependencies": {
+    "eslint": "9.39.5",
+    "eslint-config-next": "^16.5.0",
+    "jsdom": "^31.0.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,3 @@
+# PULSE Supabase project chosen by the owner for Stage 06.
+# Do not run `supabase db reset --linked` or push this migration until the owner reviews it.
+project_id = "gekfkcocszqqnckyrzsf"
