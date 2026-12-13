@@ -46,7 +46,7 @@ for (const viewport of desktop) {
     await expectNoHorizontalOverflow(page);
     await expectHeroInside(page, viewport.height, viewport.width);
     await expect(page.getByText("AI Content for Your Facebook Page")).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Join beta" }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Get started" })).toBeVisible();
     await expect(page.getByText("Start Free Trial")).toHaveCount(0);
     await expect(page.getByText("No credit card required")).toHaveCount(0);
     mkdirSync("e2e/screenshots", { recursive: true });
@@ -59,7 +59,7 @@ for (const viewport of mobile) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto("/");
     await expectNoHorizontalOverflow(page);
-    const cta = page.getByRole("link", { name: "Join beta" }).first();
+    const cta = page.getByRole("button", { name: "Get started" });
     await cta.scrollIntoViewIfNeeded();
     await expect(cta).toBeVisible();
     await expect(page.locator(".home-hero")).toBeVisible();
@@ -119,7 +119,11 @@ test("menu closes and opens schedule", async ({ page }) => {
 test("join and login stay honest", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/");
-  await page.getByRole("link", { name: "Join beta" }).first().click();
+  await page.getByRole("button", { name: "Get started" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("textbox")).toHaveCount(0);
+  await dialog.getByRole("link", { name: "Read the beta terms" }).click();
   await expect(page).toHaveURL(/\/join$/);
   await expect(page.getByRole("heading", { name: "Join the invite pilot" })).toBeVisible();
   await expect(page.getByRole("textbox")).toHaveCount(0);

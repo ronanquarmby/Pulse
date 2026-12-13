@@ -1,8 +1,11 @@
 "use client";
 
+import { motionLibrary } from "@/content/motion-library";
+import { useLocale } from "@/lib/locale";
 import { studioModels, MODEL_STORAGE_KEY, type StudioModel } from "@/lib/models";
 import { studioDesks, toolHref, type DeskId } from "@/lib/studio-controls";
 
+import { MotionLibraryGrid } from "./motion-library-grid";
 import { applyModelTheme, useSelectedModel } from "./model-theme";
 
 const features: { id: DeskId; size: string; kicker: string; copy: string; still: string; position?: string }[] = [
@@ -10,7 +13,7 @@ const features: { id: DeskId; size: string; kicker: string; copy: string; still:
   { id: "video", size: "tall", kicker: "Video", copy: "Start from text, a picture, or a motion reference.", still: "/home/models/seedance.jpg" },
   { id: "image-edit", size: "square", kicker: "Image", copy: "Change a picture you already have.", still: "/home/models/qwen.jpg" },
   { id: "video-edit", size: "square", kicker: "Video", copy: "Change a clip with a prompt, or continue it.", still: "/home/models/kling.jpg" },
-  { id: "motion", size: "square", kicker: "Reference", copy: "Browse sample motions, then use one as a reference.", still: "/home/models/wan.jpg" },
+  { id: "motion", size: "square", kicker: "Reference", copy: "Browse motions, then use one as a reference.", still: "/home/models/wan.jpg" },
   { id: "marketing", size: "band", kicker: "Studio", copy: "Product stills from a prompt, an avatar, and a product.", still: "/home/models/grok.jpg" },
   { id: "ads", size: "band", kicker: "Studio", copy: "Still ad concepts from one brief.", still: "/home/models/kling.jpg", position: "left center" },
   { id: "cinema", size: "band", kicker: "Studio", copy: "A cinema still, or a clip with camera, light, and palette.", still: "/home/models/chatgpt-image.jpg", position: "center" },
@@ -31,10 +34,11 @@ const workflows: { desk: DeskId; workflow: string; size: string; still: string; 
 const popularIds = ["chatgpt-image", "soul-2", "genjutsu", "kling-3", "seedance-2", "wan-2-7", "grok-image-2", "qwen-image-3"];
 
 export function StudioHome() {
+  const { t } = useLocale();
   const selected = useSelectedModel();
   return (
     <section className="studio-stage studio-home-stage">
-      <h1 className="pulse-visually-hidden">AI Studio</h1>
+      <h1 className="pulse-visually-hidden">{t("AI Studio")}</h1>
       <div className="studio-home">
         <div className="studio-bento">
           {features.map((item) => {
@@ -43,9 +47,9 @@ export function StudioHome() {
             const href = item.id === "video-edit" ? "/app/studio/video/edit?workflow=edit-video" : desk.path;
             return (
               <a className="studio-home-card" data-size={item.size} href={href} key={item.id} style={{ backgroundImage: `linear-gradient(180deg, rgb(8 16 28 / 8%), rgb(8 16 28 / 72%)), url(${item.still})`, backgroundPosition: item.position }}>
-                <span>{item.kicker}</span>
-                <strong>{desk.label}</strong>
-                <small>{item.copy}</small>
+                <span>{t(item.kicker)}</span>
+                <strong>{t(desk.label)}</strong>
+                <small>{t(item.copy)}</small>
               </a>
             );
           })}
@@ -60,8 +64,8 @@ export function StudioHome() {
                 key={item.workflow}
                 style={{ backgroundImage: `linear-gradient(180deg, rgb(8 16 28 / 8%), rgb(8 16 28 / 72%)), url(${item.still})`, backgroundPosition: item.position }}
               >
-                <span>Open</span>
-                <strong>{item.workflow}</strong>
+                <span>{t("Open")}</span>
+                <strong>{t(item.workflow)}</strong>
               </a>
             );
           })}
@@ -96,29 +100,16 @@ export function StudioHome() {
 }
 
 export function MotionBoard() {
-  const motions = studioModels.filter((item) => item.workflows.some((workflow) => workflow === "Motion transfer" || workflow === "Motion control" || workflow === "Object swap" || workflow === "Restyle"));
+  const { t } = useLocale();
   return (
     <section className="studio-stage studio-home-stage">
       <div className="studio-home">
         <header className="studio-home-intro">
-          <p>Reference</p>
-          <h1>Explore motion</h1>
-          <span>Sample looks stand in until people generate clips here. A saved motion can be used as a reference when you create or edit a video. Live video calls stay off.</span>
+          <p>{t("Reference")}</p>
+          <h1>{t("Explore motion")}</h1>
+          <span>Use one of these clips as a reference when you create a video. Live video calls stay off.</span>
         </header>
-        <div className="studio-motion-grid">
-          {motions.map((model) => {
-            const workflow = model.workflows.find((item) => item === "Motion transfer" || item === "Motion control" || item === "Object swap" || item === "Restyle") ?? model.workflows[0];
-            const desk = studioDesks.find((item) => item.id === (workflow === "Motion control" ? "video-edit" : "video"));
-            if (!desk || !workflow) return null;
-            return (
-              <a className="studio-home-card" href={toolHref(desk.path, workflow, model.id, model.workflows)} key={model.id} style={{ backgroundImage: `linear-gradient(180deg, rgb(8 16 28 / 4%), rgb(8 16 28 / 74%)), url(${model.still})` }}>
-                <span>Sample look</span>
-                <strong>{model.name}</strong>
-                <small>{workflow}</small>
-              </a>
-            );
-          })}
-        </div>
+        <MotionLibraryGrid clips={motionLibrary} />
       </div>
     </section>
   );

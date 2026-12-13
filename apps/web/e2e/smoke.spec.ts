@@ -7,7 +7,7 @@ test("public homepage smoke", async ({ page }) => {
   await expect(page.locator(".home-hero")).toBeVisible();
   await expect(page.getByText("AI Content for Your Facebook Page")).toHaveCount(0);
   await expect(page.getByText("Start Free Trial")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Join beta" }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Get started" })).toBeVisible();
 
   mkdirSync("e2e/screenshots", { recursive: true });
   await page.screenshot({

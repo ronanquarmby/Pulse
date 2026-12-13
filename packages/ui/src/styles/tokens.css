@@ -1,25 +1,27 @@
 :root {
-  --pulse-canvas: #fafcfe;
+  --pulse-canvas: #f5fbff;
   --pulse-surface: #ffffff;
-  --pulse-surface-soft: #edf8ff;
-  --pulse-sidebar: #191a21;
+  --pulse-surface-soft: #eef9ff;
+  --pulse-sidebar: #06152b;
   --pulse-ink: #17191e;
   --pulse-muted: #656b74;
   --pulse-border: #e5eaf0;
   --pulse-border-strong: #d5dee8;
-  --pulse-blue: #70c9f8;
-  --pulse-blue-hover: #398fd1;
-  --pulse-blue-light: #ddf4ff;
-  --pulse-blue-subtle: #edf8ff;
-  --pulse-on-blue: #17191e;
+  --pulse-blue: #009fff;
+  --pulse-blue-hover: #0068db;
+  --pulse-blue-light: #d7f3ff;
+  --pulse-blue-subtle: #eef9ff;
+  --pulse-cyan: #12cffe;
+  --pulse-navy: #06152b;
+  --pulse-on-blue: #06152b;
   --pulse-on-dark: #ffffff;
-  --pulse-gradient: linear-gradient(110deg, #91deff 0%, #70c9f8 55%, #398fd1 100%);
+  --pulse-gradient: linear-gradient(110deg, #12cffe 0%, #009fff 55%, #0068db 100%);
   --pulse-success: #16a34a;
   --pulse-warning: #a76216;
   --pulse-danger: #dc2626;
   --pulse-on-danger: #ffffff;
-  --pulse-info: #398fd1;
-  --pulse-focus: #398fd1;
+  --pulse-info: #0068db;
+  --pulse-focus: #009fff;
   --pulse-shadow: 0 8px 30px rgb(34 20 42 / 7%);
   --pulse-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --pulse-space-2: 2px;
@@ -186,8 +188,8 @@ body {
 
 .pulse-logo img {
   display: block;
-  width: 72px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
   object-fit: contain;
 }
 
@@ -234,6 +236,7 @@ body {
 
 .pulse-button-primary:hover:not(:disabled):not([aria-disabled="true"]) {
   background: var(--pulse-blue-hover);
+  color: var(--pulse-on-dark);
 }
 
 .pulse-button-secondary {

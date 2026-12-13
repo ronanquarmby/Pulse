@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Manrope } from "next/font/google";
 
 import { ModelTheme } from "@/components/model-theme";
+import { LocaleProvider } from "@/lib/locale";
 
 import "./globals.css";
 
@@ -55,7 +56,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html className={manrope.variable} lang="en">
       <body className={manrope.className}>
         <ModelTheme />
-        {children}
+        <LocaleProvider>{children}</LocaleProvider>
       </body>
     </html>
   );

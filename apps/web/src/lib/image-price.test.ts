@@ -7,50 +7,50 @@ describe("imageCreditQuote", () => {
   it("prices a still from the resolution, quality, and batch", () => {
     expect(imageCreditQuote({ modelId: "soul-standard", resolution: "720p", quality: "", batch: 1 })).toEqual({
       status: "ready",
-      credits: 12,
+      credits: 19,
     });
     expect(imageCreditQuote({ modelId: "soul-standard", resolution: "1080p", quality: "", batch: 4 })).toEqual({
       status: "ready",
-      credits: 90,
+      credits: 150,
     });
     expect(imageCreditQuote({ modelId: "grok-image-2", resolution: "2k", quality: "medium", batch: 1 })).toEqual({
       status: "ready",
-      credits: 10,
+      credits: 16,
     });
     expect(imageCreditQuote({ modelId: "chatgpt-image", resolution: "", quality: "", batch: 1 })).toEqual({
       status: "ready",
-      credits: 11,
+      credits: 17,
     });
     expect(imageCreditQuote({ modelId: "qwen-image-3", resolution: "1k", quality: "", batch: 1 })).toEqual({
       status: "ready",
-      credits: 5,
+      credits: 8,
     });
   });
 
   it("holds the token and training models at the high published figure", () => {
     expect(imageCreditQuote({ modelId: "soul-cinema", resolution: "720p", quality: "", batch: 1 })).toEqual({
       status: "ready",
-      credits: 1,
+      credits: 2,
     });
     expect(imageCreditQuote({ modelId: "soul-cinema", resolution: "1080p", quality: "", batch: 1 })).toEqual({
       status: "ready",
-      credits: 2,
+      credits: 3,
     });
     expect(imageCreditQuote({ modelId: "soul-id", resolution: "", quality: "", batch: 1 })).toEqual({
       status: "ready",
-      credits: 300,
+      credits: 500,
     });
     expect(imageCreditQuote({ modelId: "marketing-studio-image", resolution: "1k", quality: "low", batch: 1 })).toEqual({
       status: "ready",
-      credits: 87,
+      credits: 145,
     });
     expect(imageCreditQuote({ modelId: "ads-studio", resolution: "2k", quality: "high", batch: 2 })).toEqual({
       status: "ready",
-      credits: 174,
+      credits: 289,
     });
     expect(imageCreditQuote({ modelId: "recraft-v4-1-utility-pro", resolution: "2k", quality: "", batch: 1 })).toEqual({
       status: "ready",
-      credits: 26,
+      credits: 42,
     });
   });
 

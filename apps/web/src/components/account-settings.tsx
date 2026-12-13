@@ -6,6 +6,8 @@ import { useState, type ReactNode } from "react";
 import type { BrandRules } from "@pulse/db/content";
 import { Card } from "@pulse/ui";
 
+import { useLocale } from "@/lib/locale";
+
 import { BrandSetupForm } from "./brand-setup-form";
 
 type SavedBrand = {
@@ -87,6 +89,7 @@ export function AccountSettings({
   testPublishing: boolean;
 }) {
   const router = useRouter();
+  const { t } = useLocale();
   const [message, setMessage] = useState(notice);
   const [threadsMessage, setThreadsMessage] = useState(threadsNotice);
   const [autoNote, setAutoNote] = useState("");
@@ -247,15 +250,15 @@ export function AccountSettings({
   }
 
   const connected = link?.state === "connected";
-  const facebookLabel = connected ? "Reconnect Facebook" : "Connect Facebook";
-  const threadsLabel = threads ? "Reconnect Threads" : "Connect Threads";
+  const facebookLabel = connected ? t("Reconnect Facebook") : t("Connect Facebook");
+  const threadsLabel = threads ? t("Reconnect Threads") : t("Connect Threads");
 
   return (
     <div className="settings-grid">
       <Card className="settings-card settings-card-wide">
         <div className="settings-card-head">
-          <h2>Connections</h2>
-          {brandName ? <p className="settings-meta">Brand · {brandName}</p> : null}
+          <h2>{t("Connections")}</h2>
+          {brandName ? <p className="settings-meta">{t("Brand · {name}", { name: brandName })}</p> : null}
         </div>
         {!brandId ? (
           <BrandSetupForm
@@ -363,10 +366,9 @@ export function AccountSettings({
       <Card className="settings-card settings-card-wide">
         <div className="settings-split">
           <div>
-            <h2>Automatic review and posting</h2>
+            <h2>{t("Automatic review and posting")}</h2>
             <p>
-              This stays on so Mirevana can create, review, and post without a manual step. Turn it off when a person should approve each post
-              before it is scheduled or published.
+              {t("This stays on so Mirevana can create, review, and post without a manual step. Turn it off when a person should approve each post before it is scheduled or published.")}
             </p>
           </div>
           {savedBrand ? (
@@ -377,23 +379,23 @@ export function AccountSettings({
               onClick={() => void setAutomaticPosting(!automatic)}
               type="button"
             >
-              <span>{automatic ? "On" : "Off"}</span>
+              <span>{automatic ? t("On") : t("Off")}</span>
               <i />
             </button>
           ) : (
-            <p>Save a brand before this choice can be stored.</p>
+            <p>{t("Save a brand before this choice can be stored.")}</p>
           )}
         </div>
         {autoNote ? <p>{autoNote}</p> : null}
-        <p className="settings-meta">This switch saves the choice for the brand. It does not send a post.</p>
+        <p className="settings-meta">{t("This switch saves the choice for the brand. It does not send a post.")}</p>
       </Card>
       <Card className="settings-card">
-        <h2>Credits</h2>
-        <p>The wallet starts at zero until credits are granted. Nothing on this page spends credits.</p>
+        <h2>{t("Credits")}</h2>
+        <p>{t("The wallet starts at zero until credits are granted. Nothing on this page spends credits.")}</p>
       </Card>
       <Card className="settings-card">
-        <h2>Privacy</h2>
-        <p>Disconnect removes the stored Page or Threads secret. Account export and deletion are still a later stage.</p>
+        <h2>{t("Privacy")}</h2>
+        <p>{t("Disconnect removes the stored Page or Threads secret. Account export and deletion are still a later stage.")}</p>
       </Card>
     </div>
   );

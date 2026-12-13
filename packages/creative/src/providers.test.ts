@@ -48,7 +48,7 @@ describe("generation providers", () => {
   });
 
   it("prices a generation above the provider estimate and refuses a live media call", async () => {
-    expect(markedUpUsd(0.1)).toBe(0.12);
+    expect(markedUpUsd(0.1)).toBe(0.2);
     let called = false;
     const fetchImpl = async () => {
       called = true;

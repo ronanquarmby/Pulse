@@ -1,4 +1,8 @@
+"use client";
+
 import Image from "next/image";
+
+import { useLocale } from "@/lib/locale";
 
 export function AnalyticsMedia({
   compact = false,
@@ -15,7 +19,7 @@ export function AnalyticsMedia({
   return (
     <div className={compact ? "analytics-media-wrap is-compact" : "analytics-media-wrap"}>
       {videoUrl ? (
-        <video className="analytics-media" controls playsInline poster={previewUrl ?? undefined} src={videoUrl} />
+        <video autoPlay className="analytics-media" loop muted playsInline poster={previewUrl ?? undefined} preload="metadata" src={videoUrl} />
       ) : previewUrl ? (
         <Image alt="" className="analytics-media" height={960} src={previewUrl} unoptimized width={960} />
       ) : null}
@@ -25,7 +29,8 @@ export function AnalyticsMedia({
 }
 
 function ViewsBadge({ inline = false, value }: { inline?: boolean; value: number | null }) {
-  const label = value === null ? "Views unavailable" : `${value} views`;
+  const { t } = useLocale();
+  const label = value === null ? t("Views unavailable") : t("{count} views", { count: value });
   return (
     <span className={inline ? "analytics-view-badge is-inline" : "analytics-view-badge"} aria-label={label}>
       <EyeIcon />

@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
-import { Button, IconButton } from "@pulse/ui";
-
 import { CatalogNav } from "@/components/catalog-nav";
+import { ProfileMenu } from "@/components/profile-menu";
+import { StartCluster } from "@/components/start-cluster";
 import { useSelectedModel } from "@/components/model-theme";
 import { LiquidGlass } from "@/components/ui/liquid-glass";
 import { shortAccountLabel, type HeaderConnection, type HeaderNetwork } from "@/lib/account-label";
+import { useLocale } from "@/lib/locale";
 
 const glass = {
   aberration: 14,
@@ -59,9 +60,36 @@ export type HeaderSession =
 
 export function PublicHeader({ session }: { session?: HeaderSession }) {
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [hovering, setHovering] = useState(false);
+  const [suppressHover, setSuppressHover] = useState(false);
+  const hoverTargets = useRef(new Set<"cue" | "menu">());
+  const hoverTimer = useRef<number | null>(null);
+  const menuOpen = pinned || (hovering && !suppressHover);
+
+  function enterMenu(target: "cue" | "menu") {
+    if (hoverTimer.current !== null) window.clearTimeout(hoverTimer.current);
+    hoverTargets.current.add(target);
+    setHovering(true);
+  }
+
+  function leaveMenu(target: "cue" | "menu") {
+    hoverTargets.current.delete(target);
+    if (hoverTimer.current !== null) window.clearTimeout(hoverTimer.current);
+    hoverTimer.current = window.setTimeout(() => {
+      if (hoverTargets.current.size === 0) {
+        setHovering(false);
+        setSuppressHover(false);
+      }
+    }, 140);
+  }
+
+  useEffect(() => () => {
+    if (hoverTimer.current !== null) window.clearTimeout(hoverTimer.current);
+  }, []);
   const [demoName, setDemoName] = useState("Demo");
   const [demoAvatar, setDemoAvatar] = useState<string | null>(null);
+  const { t } = useLocale();
   const links = session ? workspaceLinks : menuLinks;
   const shownName = session?.kind === "account" ? session.name || session.email || "Account" : demoName;
   const shownAvatar = session?.kind === "account" ? session.avatarUrl : demoAvatar;
@@ -70,7 +98,10 @@ export function PublicHeader({ session }: { session?: HeaderSession }) {
   useEffect(() => {
     if (!menuOpen) return;
     function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") {
+        setPinned(false);
+        setSuppressHover(true);
+      }
     }
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
@@ -78,7 +109,8 @@ export function PublicHeader({ session }: { session?: HeaderSession }) {
 
   useEffect(() => {
     function close() {
-      setMenuOpen(false);
+      setPinned(false);
+      setSuppressHover(true);
     }
     window.addEventListener("pulse-menu-close", close);
     return () => window.removeEventListener("pulse-menu-close", close);
@@ -110,17 +142,29 @@ export function PublicHeader({ session }: { session?: HeaderSession }) {
     <>
     <header className="pub-header">
       <div className="pub-brand">
-        <IconButton
-          aria-controls="pub-sidebar"
-          aria-expanded={menuOpen}
-          label={menuOpen ? "Close menu" : "Open menu"}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <MenuIcon />
-        </IconButton>
-        <a className="pub-logo-pill" href="/" aria-label="Mirevana">
-          <img alt="" src="/mirevana-logo.png" />
-        </a>
+        <div className="pub-logo-menu">
+          <a aria-label="Mirevana" href="/">
+            <img alt="" src="/mirevana-logo.png" />
+          </a>
+          <button
+            aria-controls="pub-sidebar"
+            aria-expanded={menuOpen}
+            aria-label={pinned ? t("Close menu") : t("Open menu")}
+            className="pub-logo-cue"
+            onClick={() => {
+              setPinned((open) => {
+                if (open) setSuppressHover(true);
+                else setSuppressHover(false);
+                return !open;
+              });
+            }}
+            onPointerEnter={() => enterMenu("cue")}
+            onPointerLeave={() => leaveMenu("cue")}
+            type="button"
+          >
+            <MenuIcon />
+          </button>
+        </div>
       </div>
       <CatalogNav modelId={selectedModel?.id} modelWorkflows={selectedModel?.workflows} pathname={pathname} />
       <div className="pub-actions">
@@ -145,9 +189,13 @@ export function PublicHeader({ session }: { session?: HeaderSession }) {
               </span>
               <span>{session.credits.toLocaleString("en-US")}</span>
             </a>
-            <a className="pub-profile" href="/app/account" aria-label="Account">
-              {shownAvatar ? <img alt="" src={shownAvatar} /> : <UserIcon />}
-            </a>
+            <ProfileMenu
+              avatarUrl={shownAvatar}
+              credits={session.credits}
+              email={session.email}
+              name={session.name}
+              onLeave={session.onLeave}
+            />
           </div>
         ) : session ? (
           <>
@@ -160,23 +208,20 @@ export function PublicHeader({ session }: { session?: HeaderSession }) {
           </>
         ) : (
           <>
-            <Button className="pub-trial" href="/join">
-              Join beta →
-            </Button>
-            <a className="pub-login" href="/login">
-              <UserIcon /> Log in
-            </a>
+            <StartCluster />
           </>
         )}
       </div>
     </header>
     <nav
       aria-hidden={menuOpen ? undefined : true}
-      aria-label="Menu"
+      aria-label={t("Menu")}
       className="pub-sidebar"
       data-open={menuOpen ? "true" : "false"}
       id="pub-sidebar"
       inert={menuOpen ? undefined : true}
+      onPointerEnter={() => enterMenu("menu")}
+      onPointerLeave={() => leaveMenu("menu")}
     >
       <LiquidGlass
         {...glass}
@@ -190,10 +235,13 @@ export function PublicHeader({ session }: { session?: HeaderSession }) {
             aria-current={currentLink(pathname, link.href) ? "page" : undefined}
             href={link.href}
             key={link.href}
-            onClick={() => setMenuOpen(false)}
+            onClick={() => {
+              setPinned(false);
+              setSuppressHover(true);
+            }}
           >
             <link.icon />
-            {link.label}
+            {t(link.label)}
           </a>
         ))}
         <div id="studio-menu" />

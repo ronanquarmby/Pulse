@@ -28,3 +28,29 @@ export function HomeHeroVideo() {
     />
   );
 }
+
+export function ThemeCardVideo({ src, focus = "center" }: { src: string; focus?: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = true;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    void video.play().catch(() => undefined);
+  }, []);
+
+  return (
+    <video
+      aria-hidden="true"
+      autoPlay
+      loop
+      muted
+      playsInline
+      preload="auto"
+      ref={videoRef}
+      src={src}
+      style={{ objectPosition: focus }}
+    />
+  );
+}

@@ -7,14 +7,17 @@ import { MODEL_STORAGE_KEY, findModel, studioModels } from "@/lib/models";
 import { applyModelTheme } from "./model-theme";
 
 const CARD_STEP = 232;
+const CRUISE_SPEED = 56;
+const stripModels = studioModels.filter((model) => model.id !== "ads-studio" && model.id !== "marketing-studio-image");
 
 export function ModelStrip() {
   const scroller = useRef<HTMLDivElement>(null);
-  const drag = useRef({ active: false, startX: 0, startLeft: 0, moved: false, modelId: "" });
+  const drag = useRef({ active: false, pointerId: -1, startX: 0, startLeft: 0, moved: false, modelId: "", lastEvent: 0 });
   const cruiseHold = useRef(0);
+  const paused = useRef(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [grabbing, setGrabbing] = useState(false);
-  const [edges, setEdges] = useState({ previous: false, next: true });
+  const [edges, setEdges] = useState({ previous: true, next: true });
 
   useEffect(() => {
     setSelected(window.localStorage.getItem(MODEL_STORAGE_KEY));
@@ -26,8 +29,8 @@ export function ModelStrip() {
     function readEdges() {
       if (!node) return;
       const max = node.scrollWidth - node.clientWidth;
-      const previous = node.scrollLeft > 4;
-      const next = node.scrollLeft < max - 4;
+      const previous = max > 4;
+      const next = max > 4;
       setEdges((current) => (current.previous === previous && current.next === next ? current : { previous, next }));
     }
     readEdges();
@@ -45,67 +48,53 @@ export function ModelStrip() {
     if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let frame = 0;
     let last = 0;
-    let direction = 1;
-    let paused = false;
+    let position = node.scrollLeft;
 
-    function releaseCruise() {
-      if (!node || drag.current.active) return;
-      node.style.scrollBehavior = "";
-      node.style.scrollSnapType = "";
+    function loopWidth() {
+      if (!node) return 0;
+      const clone = node.querySelector("[data-copy='1']");
+      return clone instanceof HTMLElement ? clone.offsetLeft : node.scrollWidth / 2;
     }
+
+    node.style.scrollBehavior = "auto";
+    node.style.scrollSnapType = "none";
 
     function tick(now: number) {
       frame = requestAnimationFrame(tick);
       if (!node) return;
-      const elapsed = last === 0 ? 16 : Math.min(32, now - last);
+      if (drag.current.active && now - drag.current.lastEvent > 800) {
+        drag.current.active = false;
+        setGrabbing(false);
+      }
+      const elapsed = last === 0 ? 16 : Math.min(48, now - last);
       last = now;
-      if (paused || drag.current.active || now < cruiseHold.current) {
-        releaseCruise();
+      if (drag.current.active || paused.current || now < cruiseHold.current) {
+        position = node.scrollLeft;
         return;
       }
-      const max = node.scrollWidth - node.clientWidth;
-      if (max <= 1) return;
-      node.style.scrollBehavior = "auto";
-      node.style.scrollSnapType = "none";
-      const next = node.scrollLeft + direction * (elapsed / 1000) * 28;
-      if (next >= max) {
-        direction = -1;
-        node.scrollLeft = max;
-      } else if (next <= 0) {
-        direction = 1;
-        node.scrollLeft = 0;
-      } else {
-        node.scrollLeft = next;
-      }
+      const span = loopWidth();
+      if (span <= 1) return;
+      position += (elapsed / 1000) * CRUISE_SPEED;
+      if (position >= span) position -= span;
+      node.scrollLeft = position;
     }
 
-    function pause() {
-      paused = true;
-      releaseCruise();
-    }
-
-    function resume() {
-      paused = false;
-      last = 0;
-    }
-
-    function onFocusOut(event: FocusEvent) {
-      if (event.relatedTarget instanceof Node && node.contains(event.relatedTarget)) return;
-      resume();
+    function releasePointer(event: globalThis.PointerEvent) {
+      if (!drag.current.active || event.pointerId !== drag.current.pointerId) return;
+      drag.current.active = false;
+      drag.current.pointerId = -1;
+      setGrabbing(false);
     }
 
     frame = requestAnimationFrame(tick);
-    node.addEventListener("pointerenter", pause);
-    node.addEventListener("pointerleave", resume);
-    node.addEventListener("focusin", pause);
-    node.addEventListener("focusout", onFocusOut);
+    window.addEventListener("pointerup", releasePointer);
+    window.addEventListener("pointercancel", releasePointer);
     return () => {
       cancelAnimationFrame(frame);
-      node.removeEventListener("pointerenter", pause);
-      node.removeEventListener("pointerleave", resume);
-      node.removeEventListener("focusin", pause);
-      node.removeEventListener("focusout", onFocusOut);
-      releaseCruise();
+      window.removeEventListener("pointerup", releasePointer);
+      window.removeEventListener("pointercancel", releasePointer);
+      node.style.scrollBehavior = "";
+      node.style.scrollSnapType = "";
     };
   }, []);
 
@@ -127,10 +116,12 @@ export function ModelStrip() {
     const card = event.target instanceof Element ? event.target.closest(".home-model") : null;
     drag.current = {
       active: true,
+      pointerId: event.pointerId,
       startX: event.clientX,
       startLeft: node.scrollLeft,
       moved: false,
       modelId: card instanceof HTMLButtonElement ? card.dataset.model ?? "" : "",
+      lastEvent: performance.now(),
     };
     node.style.scrollBehavior = "auto";
     node.style.scrollSnapType = "none";
@@ -146,20 +137,28 @@ export function ModelStrip() {
     const node = scroller.current;
     if (!drag.current.active || !node) return;
     const delta = event.clientX - drag.current.startX;
+    drag.current.lastEvent = performance.now();
     if (Math.abs(delta) > 6) drag.current.moved = true;
-    node.scrollLeft = drag.current.startLeft - delta;
+    const clone = node.querySelector("[data-copy='1']");
+    const span = clone instanceof HTMLElement ? clone.offsetLeft : node.scrollWidth / 2;
+    let next = drag.current.startLeft - delta;
+    if (span > 1) {
+      next %= span;
+      if (next < 0) next += span;
+    }
+    node.scrollLeft = next;
   }
 
   function onPointerUp(event: PointerEvent<HTMLDivElement>) {
     const modelId = drag.current.modelId;
     const moved = drag.current.moved;
     drag.current.active = false;
+    drag.current.pointerId = -1;
     drag.current.modelId = "";
+    cruiseHold.current = performance.now() + (moved ? 500 : 0);
     setGrabbing(false);
     const node = scroller.current;
     if (node) {
-      node.style.scrollBehavior = "";
-      node.style.scrollSnapType = "";
       try {
         if (node.hasPointerCapture(event.pointerId)) node.releasePointerCapture(event.pointerId);
       } catch {
@@ -173,10 +172,6 @@ export function ModelStrip() {
     cruiseHold.current = performance.now() + 900;
     const node = scroller.current;
     if (!node) return;
-    if (!drag.current.active) {
-      node.style.scrollBehavior = "";
-      node.style.scrollSnapType = "";
-    }
     node.scrollBy({ left: direction * CARD_STEP, behavior: "smooth" });
   }
 
@@ -201,22 +196,32 @@ export function ModelStrip() {
         ref={scroller}
         role="group"
       >
-        {studioModels.filter((model) => model.id !== "ads-studio" && model.id !== "marketing-studio-image").map((model) => (
-          <button
-            aria-pressed={selected === model.id}
-            className="home-model"
-            data-model={model.id}
-            key={model.id}
-            onClick={() => choose(model.id)}
-            type="button"
-          >
-            <img alt="" draggable={false} src={model.still} />
-            <span>
-              <strong>{model.name}</strong>
-              <small>{model.workflows[0]}</small>
-            </span>
-          </button>
-        ))}
+        {[0, 1].map((copy) =>
+          stripModels.map((model, index) => (
+            <button
+              aria-hidden={copy === 1 ? true : undefined}
+              aria-pressed={selected === model.id}
+              className="home-model"
+              data-copy={copy === 1 && index === 0 ? "1" : undefined}
+              data-model={model.id}
+              key={`${model.id}-${copy}`}
+              onClick={() => choose(model.id)}
+              onPointerEnter={() => {
+                if (!drag.current.active) paused.current = true;
+              }}
+              onPointerLeave={() => {
+                if (!drag.current.active) paused.current = false;
+              }}
+              tabIndex={copy === 1 ? -1 : undefined}
+              type="button"
+            >
+              <img alt="" draggable={false} src={model.still} />
+              <span>
+                <strong>{model.name}</strong>
+              </span>
+            </button>
+          )),
+        )}
       </div>
       <button
         aria-label="Show next models"

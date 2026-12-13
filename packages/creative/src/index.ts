@@ -1,5 +1,6 @@
 export const CREATIVE_STATUS = "mock" as const;
-export const PRICE_MARKUP = 1.2;
+/** Customer face price is this many times provider USD before a pack discount. */
+export const PRICE_MARKUP = 2;
 
 export function markedUpUsd(providerUsd: number) {
   return Math.round(providerUsd * PRICE_MARKUP * 1000) / 1000;

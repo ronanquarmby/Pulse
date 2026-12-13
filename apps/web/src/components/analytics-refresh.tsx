@@ -3,12 +3,15 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 
+import { useLocale } from "@/lib/locale";
+
 export function RefreshAnalytics() {
+  const { t } = useLocale();
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
     <button
-      aria-label="Refresh Page"
+      aria-label={t("Refresh Page")}
       className={pending ? "analytics-refresh is-pending" : "analytics-refresh"}
       disabled={pending}
       onClick={() => start(() => router.refresh())}

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { applyModelTheme } from "@/components/model-theme";
 import { MODEL_STORAGE_KEY, studioModels, type StudioModel } from "@/lib/models";
 import { studioDesks, toolHref, type DeskId } from "@/lib/studio-controls";
+import { useLocale } from "@/lib/locale";
 
 type Card = {
   label: string;
@@ -78,15 +79,16 @@ const videoModels = ordered(
 );
 
 export function CatalogNav({ pathname, modelId, modelWorkflows }: { pathname: string; modelId?: string | null; modelWorkflows?: readonly string[] }) {
+  const { t } = useLocale();
   return (
-    <nav aria-label="Create" className="pub-nav">
+    <nav aria-label={t("Create")} className="pub-nav">
       <MegaMenu
         cards={imageCards}
         current={pathname === "/app/studio/image" || pathname === "/app/studio/edit"}
         features={imageFeatures}
         footer={imageModels[0] ?? null}
         href="/app/studio/image"
-        label="Image"
+        label={t("Image")}
         modelId={modelId}
         modelWorkflows={modelWorkflows}
         models={imageModels}
@@ -97,7 +99,7 @@ export function CatalogNav({ pathname, modelId, modelWorkflows }: { pathname: st
         features={videoFeatures}
         footer={videoModels[0] ?? null}
         href="/app/studio/video"
-        label="Video"
+        label={t("Video")}
         modelId={modelId}
         modelWorkflows={modelWorkflows}
         models={videoModels}
@@ -107,12 +109,12 @@ export function CatalogNav({ pathname, modelId, modelWorkflows }: { pathname: st
         cards={featureCards}
         current={pathname === "/app/studio/motion"}
         href="/app/studio"
-        label="Features"
+        label={t("Features")}
         modelId={modelId}
         modelWorkflows={modelWorkflows}
       />
       <a aria-current={pathname === "/pricing" || pathname === "/app/plans" ? "page" : undefined} href={pathname.startsWith("/app") ? "/app/plans" : "/pricing"}>
-        Plans
+        {t("Plans")}
       </a>
     </nav>
   );
@@ -139,6 +141,7 @@ function MegaMenu({
   modelId?: string | null;
   modelWorkflows?: readonly string[];
 }) {
+  const { t } = useLocale();
   const [openFeatures, setOpenFeatures] = useState(false);
   const [openModels, setOpenModels] = useState(false);
   const shownFeatures = openFeatures ? features : features.slice(0, 5);
@@ -157,29 +160,29 @@ function MegaMenu({
               return (
                 <a href={model ? modelHref(model) : cardHref(card, modelId, modelWorkflows)} key={card.label} onClick={model ? () => rememberModel(model) : undefined}>
                   <img alt="" src={card.image} />
-                  <span>{card.label}</span>
+                  <span>{t(card.label)}</span>
                 </a>
               );
             })}
           </div>
           <div className="pub-mega-cols">
             <div>
-              <p>Features</p>
+              <p>{t("Features")}</p>
               {shownFeatures.map((item) => (
                 <a href={item.href} key={item.label}>
                   <NavIcon name={item.icon} />
-                  {item.label}
+                  {t(item.label)}
                 </a>
               ))}
               {features.length > 5 ? (
                 <button onClick={() => setOpenFeatures((value) => !value)} type="button">
-                  {openFeatures ? "Less" : "More"}
+                  {openFeatures ? t("Less") : t("More")}
                   <CaretIcon />
                 </button>
               ) : null}
             </div>
             <div>
-              <p>Models</p>
+              <p>{t("Models")}</p>
               {shownModels.map((model) => (
                 <a href={modelHref(model)} key={model.id} onClick={() => rememberModel(model)}>
                   <img alt="" src={model.still} />
@@ -188,7 +191,7 @@ function MegaMenu({
               ))}
               {models.length > 5 ? (
                 <button onClick={() => setOpenModels((value) => !value)} type="button">
-                  {openModels ? "Less" : "More"}
+                  {openModels ? t("Less") : t("More")}
                   <CaretIcon />
                 </button>
               ) : null}
@@ -198,8 +201,8 @@ function MegaMenu({
             <a className="pub-mega-foot" href={modelHref(footer)} onClick={() => rememberModel(footer)}>
               <img alt="" src={footer.still} />
               <strong>{footer.name}</strong>
-              <span>{footer.workflows[0] ?? "Open"}</span>
-              <em>Open</em>
+              <span>{t(footer.workflows[0] ?? "Open")}</span>
+              <em>{t("Open")}</em>
             </a>
           ) : null}
         </div>
@@ -209,25 +212,26 @@ function MegaMenu({
 }
 
 function StudioMenu({ current }: { current: boolean }) {
+  const { t } = useLocale();
   const [group, setGroup] = useState("All");
   const groups = ["All", ...new Set(studios.map((item) => item.group))];
   const shown = studios.filter((item) => group === "All" || item.group === group);
   return (
     <div className="pub-create">
       <a aria-current={current ? "page" : undefined} href="/app/studio/ads">
-        Studio
+        {t("Studio")}
         <CaretIcon />
       </a>
       <div className="pub-create-menu">
         <div className="pub-studio">
           <p className="pub-studio-title">
             <NavIcon name="spark" />
-            Studios
+            {t("Studios")}
           </p>
-          <div className="pub-studio-filters" role="group" aria-label="Studio group">
+          <div className="pub-studio-filters" role="group" aria-label={t("Studio group")}>
             {groups.map((item) => (
               <button aria-pressed={item === group} key={item} onClick={() => setGroup(item)} type="button">
-                {item}
+                {t(item)}
               </button>
             ))}
           </div>
@@ -237,7 +241,7 @@ function StudioMenu({ current }: { current: boolean }) {
               return (
                 <a href={model ? modelHref(model) : item.href} key={item.label} onClick={model ? () => rememberModel(model) : undefined}>
                   <img alt="" src={item.image} />
-                  <span>{item.label}</span>
+                  <span>{t(item.label)}</span>
                 </a>
               );
             })}
@@ -263,6 +267,7 @@ function Menu({
   modelId?: string | null;
   modelWorkflows?: readonly string[];
 }) {
+  const { t } = useLocale();
   return (
     <div className={cards.length <= 2 ? "pub-create is-pair" : "pub-create"}>
       <a aria-current={current ? "page" : undefined} href={href}>
@@ -273,7 +278,7 @@ function Menu({
         <div className="pub-create-panel">
           {cards.map((card) => (
             <a className="pub-nav-card" href={cardHref(card, modelId, modelWorkflows)} key={card.label} style={{ backgroundImage: `url("${card.image}")` }}>
-              <span>{card.label}</span>
+              <span>{t(card.label)}</span>
             </a>
           ))}
         </div>

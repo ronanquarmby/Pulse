@@ -27,7 +27,7 @@ Applied on PULSE project `gekfkcocszqqnckyrzsf` only:
 
 - Sign-up and login work when Supabase auth is configured. Creating an account does not connect a Page, issue credits, or start billing.
 - The homepage is one screen. The hero cutout plays `apps/web/public/home/homepage-hero.mp4`. Signed-in visitors keep the account chips on public pages: a short Page name, the credit balance, and a profile icon.
-- Plans at `/pricing` and `/app/plans` list Creator US$19 / 1,900 credits, Studio US$49 / 4,900, House US$99 / 9,900, and Agency US$199 / 19,900, plus top-ups from 1,000 to 25,000 credits. The page says billing is off. It cannot start a subscription or collect a card.
+- Plans at `/pricing` and `/app/plans` list Creator US$32 / 3,200 credits and Ultra at 5,000 / 10,000 / 15,000 credits, plus top-ups from 100 to 100,000 credits with discounts up to 49%. Yearly is 35% off. Markup is 2× provider cost. The page says billing is off. It cannot start a subscription or collect a card.
 - Account, settings, and the signed-in header use the light theme. Facebook, Instagram, and Threads sit in one Settings connections card.
 
 ## Brand, drafts, and library
@@ -39,7 +39,7 @@ Applied on PULSE project `gekfkcocszqqnckyrzsf` only:
 
 ## Credits and studios
 
-One credit is one cent of the marked-up provider price: `max(1, ceil(providerUsd × 1.2 × 100))`. The project caps are $120 total, $4 a day, and $2 a day per organization. A mock success settles at $0 and releases the hold. An empty wallet stops at not enough credits.
+One credit is one cent of the marked-up provider price: `max(1, ceil(providerUsd × 2 × 100))`. The project caps are $120 total, $4 a day, and $2 a day per organization. A mock success settles at $0 and releases the hold. An empty wallet stops at not enough credits.
 
 These studios quote a published price and can enqueue a priced job:
 

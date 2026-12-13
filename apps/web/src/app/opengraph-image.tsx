@@ -28,7 +28,7 @@ export default function OpenGraphImage() {
       >
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <img alt="" height={96} src={logoSrc} width={96} />
-          <div style={{ display: "flex", color: "#398FD1", fontSize: 36, fontWeight: 700 }}>Mirevana</div>
+          <div style={{ display: "flex", color: "#009fff", fontSize: 36, fontWeight: 700 }}>Mirevana</div>
         </div>
         <div
           style={{

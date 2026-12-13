@@ -474,7 +474,7 @@ export function AccountBrandForm({ brand, organizationId }: { brand: BrandRecord
             <div className="brand-choice-head">
               <p className="pulse-label">Brand colors</p>
               {colors.length < 6 ? (
-                <button className="brand-add" onClick={() => setColors([...colors, "#70c9f8"])} type="button">
+                <button className="brand-add" onClick={() => setColors([...colors, "#009fff"])} type="button">
                   Add a color
                 </button>
               ) : null}

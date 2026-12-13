@@ -1,7 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import { Card } from "@pulse/ui";
 
 import type { PageFeed } from "@/lib/page-feed";
+import { useLocale } from "@/lib/locale";
 
 import { RefreshAnalytics } from "./analytics-refresh";
 import { PageSummaryCard, type PageSummaryView } from "./page-summary-card";
@@ -20,15 +23,16 @@ export function PageAnalytics({
   brandAudience?: string;
   databaseNote?: string;
 }) {
-  const captured = new Date(feed.asOf).toLocaleString("en-ZA", { dateStyle: "medium", timeStyle: "short" });
-  const about = feed.about ?? "Posts and engagement below come from the connected Page.";
+  const { locale, t } = useLocale();
+  const captured = new Date(feed.asOf).toLocaleString(locale === "zh" ? "zh-CN" : locale, { dateStyle: "medium", timeStyle: "short" });
+  const about = feed.about ?? t("Posts and engagement below come from the connected Page.");
   return (
     <div className="analytics-page">
       <header className="analytics-hero">
         <div className="analytics-hero-top">
-          <p className="pulse-eyebrow">Page</p>
+          <p className="pulse-eyebrow">{t("Page")}</p>
           <div className="analytics-hero-actions">
-            <p className="analytics-read">Read {captured}</p>
+            <p className="analytics-read">{t("Read {time}", { time: captured })}</p>
             <RefreshAnalytics />
           </div>
         </div>
@@ -42,19 +46,19 @@ export function PageAnalytics({
         <p className="analytics-about">{feed.category ? `${feed.category}. ${about}` : about}</p>
       </header>
       {feed.note ? <p className="analytics-note">{feed.note}</p> : null}
-      <section aria-label="Page numbers" className="analytics-stats">
-        <Stat detail={feed.followers === null ? "Facebook did not return a follower count" : "From the Page"} empty={feed.followers === null} label="Followers" value={feed.followers === null ? "Unavailable" : String(feed.followers)} />
-        <Stat detail="This connection can read" empty={false} label="Posts" value={String(feed.posts.length)} />
-        <Stat detail={feed.reach === null ? "Not returned for this Page" : "Unique viewers, last 28 days"} empty={feed.reach === null} label="Reach" value={feed.reach === null ? "Unavailable" : String(feed.reach)} />
-        <Stat detail={feed.views === null ? "Not returned for this Page" : "Last 28 days"} empty={feed.views === null} label="Views" value={feed.views === null ? "Unavailable" : String(feed.views)} />
+      <section aria-label={t("Page numbers")} className="analytics-stats">
+        <Stat detail={feed.followers === null ? t("Facebook did not return a follower count") : t("From the Page")} empty={feed.followers === null} label={t("Followers")} value={feed.followers === null ? t("Unavailable") : String(feed.followers)} />
+        <Stat detail={t("This connection can read")} empty={false} label={t("Posts")} value={String(feed.posts.length)} />
+        <Stat detail={feed.reach === null ? t("Not returned for this Page") : t("Unique viewers, last 28 days")} empty={feed.reach === null} label={t("Reach")} value={feed.reach === null ? t("Unavailable") : String(feed.reach)} />
+        <Stat detail={feed.views === null ? t("Not returned for this Page") : t("Last 28 days")} empty={feed.views === null} label={t("Views")} value={feed.views === null ? t("Unavailable") : String(feed.views)} />
       </section>
       <div className="analytics-board">
         <section aria-labelledby="recent-posts" className="analytics-column">
           <div className="analytics-column-head">
-            <h2 className="pulse-h3" id="recent-posts">Recent posts</h2>
-            <p className="pulse-compact">Four posts first. Scroll to load more. A missing count stays unavailable.</p>
+            <h2 className="pulse-h3" id="recent-posts">{t("Recent posts")}</h2>
+            <p className="pulse-compact">{t("Four posts first. Scroll to load more. A missing count stays unavailable.")}</p>
           </div>
-          {feed.posts.length === 0 && !feed.note ? <Card><p className="pulse-prose">This Page has no posts the connection can read.</p></Card> : null}
+          {feed.posts.length === 0 && !feed.note ? <Card><p className="pulse-prose">{t("This Page has no posts the connection can read.")}</p></Card> : null}
           <RecentPosts
             key={feed.asOf}
             posts={feed.posts.map((post) => ({

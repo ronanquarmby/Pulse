@@ -43,7 +43,7 @@
 **Date:** 6 December 2026.
 
 - The homepage headline is “AI content for your Facebook Page”. The four benefits are image generation, editable captions and overlays, the content calendar and scheduling, and Facebook Page publishing and engagement.
-- Signup and billing are not available, so the action is “Join beta”. `/join` and `/pricing` state the invite pilot (10 generations, 1 Page, 14 days), Creator at US$19 per month when billing opens, and that Plus is not for sale. Neither page collects a card or creates an account. `/login` has no password form.
+- Signup and billing are not available, so the action is “Join beta”. `/join` and `/pricing` state the invite pilot (10 generations, 1 Page, 14 days), Creator at US$32 per month when billing opens, and that Plus is not for sale. Neither page collects a card or creates an account. `/login` has no password form.
 - There is no demo video, so the hero is a still sample and “Explore product” opens a dialog. The dialog links to `/preview/studio`, `/preview/calendar`, `/preview/publishing`, and `/preview/analytics`. Those pages may scroll. The homepage does not.
 - Thumbnail buttons are labeled Studio, Week, and Queue. They change the main sample. They do not repeat the full card text inside a 96px column.
 - The left float says “Create. Approve. Schedule.” The right float says a person checks the caption and image before queueing the approved revision.

@@ -16,7 +16,7 @@ describe("videoCreditQuote", () => {
         durationRange: seedance,
         clipSeconds: null,
       }),
-    ).toEqual({ status: "ready", credits: 159 });
+    ).toEqual({ status: "ready", credits: 265 });
     expect(
       videoCreditQuote({
         modelId: "seedance-2-5",
@@ -26,7 +26,7 @@ describe("videoCreditQuote", () => {
         durationRange: seedance,
         clipSeconds: null,
       }),
-    ).toEqual({ status: "ready", credits: 57 });
+    ).toEqual({ status: "ready", credits: 95 });
     expect(
       videoCreditQuote({
         modelId: "seedance-2-5",
@@ -36,7 +36,7 @@ describe("videoCreditQuote", () => {
         durationRange: seedance,
         clipSeconds: null,
       }),
-    ).toEqual({ status: "ready", credits: 392 });
+    ).toEqual({ status: "ready", credits: 652 });
   });
 
   it("prices Seedance 2.0 4k from the published per-second rate", () => {
@@ -49,7 +49,7 @@ describe("videoCreditQuote", () => {
         durationRange: { min: 4, max: 15 },
         clipSeconds: null,
       }),
-    ).toEqual({ status: "ready", credits: 428 });
+    ).toEqual({ status: "ready", credits: 713 });
   });
 
   it("rounds a Genjutsu source clip up to the next whole second", () => {
@@ -62,7 +62,7 @@ describe("videoCreditQuote", () => {
         durationRange: null,
         clipSeconds: 8.1,
       }),
-    ).toEqual({ status: "ready", credits: 167 });
+    ).toEqual({ status: "ready", credits: 278 });
     expect(
       videoCreditQuote({
         modelId: "genjutsu",
@@ -72,7 +72,7 @@ describe("videoCreditQuote", () => {
         durationRange: null,
         clipSeconds: 8.1,
       }),
-    ).toEqual({ status: "ready", credits: 736 });
+    ).toEqual({ status: "ready", credits: 1226 });
   });
 
   it("prices Wan, Kling, and Hailuo from the published option", () => {
@@ -85,7 +85,7 @@ describe("videoCreditQuote", () => {
         durationRange: { min: 2, max: 15 },
         clipSeconds: null,
       }),
-    ).toEqual({ status: "ready", credits: 45 });
+    ).toEqual({ status: "ready", credits: 75 });
     expect(
       videoCreditQuote({
         modelId: "kling-3",
@@ -96,7 +96,7 @@ describe("videoCreditQuote", () => {
         clipSeconds: null,
         audio: true,
       }),
-    ).toEqual({ status: "ready", credits: 65 });
+    ).toEqual({ status: "ready", credits: 108 });
     expect(
       videoCreditQuote({
         modelId: "kling-3",
@@ -107,7 +107,7 @@ describe("videoCreditQuote", () => {
         clipSeconds: null,
         audio: false,
       }),
-    ).toEqual({ status: "ready", credits: 43 });
+    ).toEqual({ status: "ready", credits: 72 });
     expect(
       videoCreditQuote({
         modelId: "hailuo-2-3",
@@ -117,7 +117,7 @@ describe("videoCreditQuote", () => {
         durationRange: { min: 6, max: 10 },
         clipSeconds: null,
       }),
-    ).toEqual({ status: "ready", credits: 68 });
+    ).toEqual({ status: "ready", credits: 112 });
     expect(
       videoCreditQuote({
         modelId: "kling-2-6-motion-control",
@@ -127,7 +127,7 @@ describe("videoCreditQuote", () => {
         durationRange: null,
         clipSeconds: 8.4,
       }),
-    ).toEqual({ status: "ready", credits: 75 });
+    ).toEqual({ status: "ready", credits: 125 });
     expect(
       videoCreditQuote({
         modelId: "kling-3-motion-control",
@@ -138,7 +138,7 @@ describe("videoCreditQuote", () => {
         clipSeconds: 5,
         quality: "std",
       }),
-    ).toEqual({ status: "ready", credits: 72 });
+    ).toEqual({ status: "ready", credits: 119 });
   });
 
   it("withholds a number when the length, clip, or rate is missing", () => {
@@ -181,7 +181,7 @@ describe("videoCreditQuote", () => {
         durationRange: { min: 4, max: 30 },
         clipSeconds: null,
       }),
-    ).toEqual({ status: "ready", credits: 278 });
+    ).toEqual({ status: "ready", credits: 463 });
     expect(
       videoCreditQuote({
         modelId: "ltx-2-5",
@@ -192,7 +192,7 @@ describe("videoCreditQuote", () => {
         clipSeconds: null,
         quality: "Fast",
       }),
-    ).toEqual({ status: "ready", credits: 65 });
+    ).toEqual({ status: "ready", credits: 108 });
     expect(
       videoCreditQuote({
         modelId: "ltx-2-5",
@@ -203,7 +203,7 @@ describe("videoCreditQuote", () => {
         clipSeconds: null,
         quality: "Pro",
       }),
-    ).toEqual({ status: "ready", credits: 164 });
+    ).toEqual({ status: "ready", credits: 272 });
     expect(
       videoCreditQuote({
         modelId: "ltx-2-5",
@@ -225,7 +225,7 @@ describe("videoCreditQuote", () => {
         clipSeconds: null,
         quality: "Lite",
       }),
-    ).toEqual({ status: "ready", credits: 24 });
+    ).toEqual({ status: "ready", credits: 40 });
     expect(
       videoCreditQuote({
         modelId: "minimax-h3",
@@ -236,7 +236,7 @@ describe("videoCreditQuote", () => {
         clipSeconds: null,
         quality: "Highspeed",
       }),
-    ).toEqual({ status: "ready", credits: 72 });
+    ).toEqual({ status: "ready", credits: 120 });
   });
 
   it("leaves video edit and extend unpriced until a rate is published", () => {

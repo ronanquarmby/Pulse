@@ -14,6 +14,9 @@ import { storeGenerationFiles } from "@/lib/store-generation-file";
 import { videoCreditQuote } from "@/lib/video-price";
 
 import { applyModelTheme, useSelectedModel } from "./model-theme";
+import { motionLibrary, type MotionClip } from "@/content/motion-library";
+import { MotionLibraryGrid } from "./motion-library-grid";
+
 import { VIDEO_STILL_KEY, type StudioCard } from "./image-studio";
 
 type Preview = { name: string; url: string; file?: File };
@@ -21,11 +24,7 @@ type Preview = { name: string; url: string; file?: File };
 const motionCategories = ["All", "Lifestyle", "Fun", "Pets", "With friends", "Music videos", "Sports"] as const;
 const FAVORITE_KEY = "pulse-video-favorites";
 
-const motionClips = [
-  { src: "/studio/edit-motion.mp4", title: "Scene motion" },
-  { src: "/studio/edit-grade.mp4", title: "Light change" },
-  { src: "/studio/edit-extend.mp4", title: "Traveling shot" },
-] as const;
+const motionClips = motionLibrary;
 
 export function VideoStudio({
   brandId,
@@ -92,7 +91,7 @@ export function VideoStudio({
   const [likedReady, setLikedReady] = useState(false);
   const [likedOnly, setLikedOnly] = useState(false);
   const [menuId, setMenuId] = useState("");
-  const pendingMotion = useRef<(typeof motionClips)[number] | null>(null);
+  const pendingMotion = useRef<MotionClip | null>(null);
   const [draftsOpen, setDraftsOpen] = useState(false);
   const [note, setNote] = useState("");
   const [styleCards, setStyleCards] = useState<{ id: string; name: string; image: string }[]>([]);
@@ -395,7 +394,7 @@ export function VideoStudio({
     };
   }, [panel, stylesAllowed]);
 
-  async function attachMotion(clip: (typeof motionClips)[number], alive: () => boolean) {
+  async function attachMotion(clip: MotionClip, alive: () => boolean) {
     try {
       const response = await fetch(clip.src);
       if (!response.ok) throw new Error("missing");
@@ -418,7 +417,7 @@ export function VideoStudio({
     }
   }
 
-  function useMotion(clip: (typeof motionClips)[number]) {
+  function useMotion(clip: MotionClip) {
     if (active?.id !== "genjutsu") return;
     if (workflow !== "Motion transfer") {
       pendingMotion.current = clip;
@@ -591,18 +590,23 @@ export function VideoStudio({
             <div className={videoUrl ? "video-drop has-preview" : "video-drop"}>
               {videoUrl ? (
                 <video
+                  aria-label={videoName || "Reference video"}
                   className="video-preview"
-                  controls
-                  muted
                   playsInline
-                  preload="metadata"
+                  preload="auto"
                   src={videoUrl}
+                  onClick={(event) => {
+                    const video = event.currentTarget;
+                    if (video.paused) void video.play();
+                    else video.pause();
+                  }}
                   onLoadedMetadata={(event) => {
                     const seconds = event.currentTarget.duration;
                     setClipSeconds(Number.isFinite(seconds) ? seconds : null);
                   }}
                 />
               ) : null}
+              {videoUrl ? null : (
               <label>
                 <strong>{videoName || "Add a reference video"}</strong>
                 <span>
@@ -629,6 +633,7 @@ export function VideoStudio({
                   type="file"
                 />
               </label>
+              )}
             </div>
           ) : null}
           {controls.images ? (
@@ -773,17 +778,12 @@ export function VideoStudio({
                 </span>
               </div>
               {order === "trending" ? <p className="video-note">Trend counts are unavailable.</p> : null}
-              {category === "All" ? null : <p className="video-note">No clips in this category.</p>}
-              <div className="video-grid">
-                {(category === "All" ? motionClips : []).map((clip) => (
-                  <article className="studio-card" key={clip.src}>
-                    <video autoPlay loop muted playsInline preload="metadata" src={clip.src} />
-                    <button className="video-card-use" onClick={() => useMotion(clip)} type="button">
-                      Use motion
-                    </button>
-                  </article>
-                ))}
-              </div>
+              {category !== "All" && !motionClips.some((clip) => clip.categories.some((item) => item === category)) ? <p className="video-note">No clips in this category.</p> : null}
+              <MotionLibraryGrid
+                clips={category === "All" ? motionClips : motionClips.filter((clip) => clip.categories.some((item) => item === category))}
+                key={category}
+                onUse={useMotion}
+              />
             </>
           ) : null}
           {shownPanel === "history" ? (

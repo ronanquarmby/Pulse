@@ -4,6 +4,7 @@ import { useActionState, useEffect, useId, useState, type FormEvent } from "reac
 import { useRouter } from "next/navigation";
 
 import { updateAccount, type ProfileResult } from "@/lib/auth-actions";
+import { useLocale } from "@/lib/locale";
 
 type DemoProfile = {
   name: string;
@@ -26,6 +27,7 @@ export function AccountMenu({
   onLeave: () => void;
   onDemoChange?: (next: DemoProfile) => void;
 }) {
+  const { t } = useLocale();
   const [demoProfile, setDemoProfile] = useState<DemoProfile | null>(kind === "demo" ? null : { name, email, avatarUrl });
 
   useEffect(() => {
@@ -42,17 +44,17 @@ export function AccountMenu({
     });
   }, [kind]);
 
-  if (!demoProfile) return <p className="pulse-prose">Loading account</p>;
+  if (!demoProfile) return <p className="pulse-prose">{t("Loading account")}</p>;
 
   return (
     <section className="account-page">
       <header className="account-head">
-        <p className="pub-menu-label">Account</p>
-        <h1>Your details</h1>
+        <p className="pub-menu-label">{t("Account")}</p>
+        <h1>{t("Your details")}</h1>
         <p className="account-lead">
           {kind === "account"
-            ? "A person approves a post before it can be scheduled or published."
-            : "This demo does not save an account. Details stay in this browser tab."}
+            ? t("A person approves a post before it can be scheduled or published.")
+            : t("This demo does not save an account. Details stay in this browser tab.")}
         </p>
       </header>
       {kind === "account" ? (
@@ -70,13 +72,14 @@ export function AccountMenu({
       )}
       <button className="account-leave" onClick={onLeave} type="button">
         <LeaveIcon />
-        {kind === "account" ? "Log out" : "Leave demo"}
+        {kind === "account" ? t("Log out") : t("Leave demo")}
       </button>
     </section>
   );
 }
 
 function AccountForms({ name, email, avatarUrl }: { name: string; email: string; avatarUrl: string | null }) {
+  const { t } = useLocale();
   const router = useRouter();
   const nameId = useId();
   const emailId = useId();
@@ -98,7 +101,7 @@ function AccountForms({ name, email, avatarUrl }: { name: string; email: string;
         onPick={async (file) => {
           const next = await pictureData(file);
           if (!next) {
-            setPictureNote("Use a smaller JPEG, PNG, or WebP.");
+            setPictureNote(t("Use a smaller JPEG, PNG, or WebP."));
             return;
           }
           setPictureNote("");
@@ -109,12 +112,12 @@ function AccountForms({ name, email, avatarUrl }: { name: string; email: string;
       />
       <input name="avatar" type="hidden" value={draftPicture ?? ""} />
       <input name="clear" type="hidden" value={cleared ? "1" : ""} />
-      <label htmlFor={nameId}>Name</label>
+      <label htmlFor={nameId}>{t("Name")}</label>
       <input autoComplete="name" defaultValue={name} id={nameId} maxLength={80} name="name" />
-      <label htmlFor={emailId}>Email</label>
+      <label htmlFor={emailId}>{t("Email")}</label>
       <input autoComplete="email" defaultValue={email} id={emailId} maxLength={160} name="email" type="email" />
       <button className="account-save" disabled={pending} type="submit">
-        {pending ? "Saving" : "Save"}
+        {pending ? t("Saving") : t("Save")}
       </button>
       <Result state={state} />
     </form>
@@ -127,6 +130,7 @@ function DemoForms({
   avatarUrl,
   onDemoChange,
 }: DemoProfile & { onDemoChange?: (next: DemoProfile) => void }) {
+  const { t } = useLocale();
   const nameId = useId();
   const emailId = useId();
   const [notice, setNotice] = useState("");
@@ -142,11 +146,11 @@ function DemoForms({
     const nextName = String(data.get("name") ?? "").trim();
     const nextEmail = String(data.get("email") ?? "").trim();
     if (!nextName) {
-      setNotice("Enter a name.");
+      setNotice(t("Enter a name."));
       return;
     }
     if (nextEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail)) {
-      setNotice("Enter a valid email address.");
+      setNotice(t("Enter a valid email address."));
       return;
     }
     const next = { name: nextName.slice(0, 80), email: nextEmail.slice(0, 160), avatarUrl: preview };
@@ -156,7 +160,7 @@ function DemoForms({
     else window.sessionStorage.removeItem("pulse-demo-avatar");
     window.dispatchEvent(new Event("pulse-account"));
     onDemoChange?.(next);
-    setNotice("Saved in this browser tab.");
+    setNotice(t("Saved in this browser tab."));
   }
 
   return (
@@ -167,7 +171,7 @@ function DemoForms({
         onPick={async (file) => {
           const next = await pictureData(file);
           if (!next) {
-            setPictureNote("Use a smaller JPEG, PNG, or WebP.");
+            setPictureNote(t("Use a smaller JPEG, PNG, or WebP."));
             return;
           }
           setPictureNote("");
@@ -176,12 +180,12 @@ function DemoForms({
         }}
         onRemove={preview ? () => { setCleared(true); setDraftPicture(null); setPictureNote(""); } : undefined}
       />
-      <label htmlFor={nameId}>Name</label>
+      <label htmlFor={nameId}>{t("Name")}</label>
       <input autoComplete="name" defaultValue={name} id={nameId} maxLength={80} name="name" />
-      <label htmlFor={emailId}>Email</label>
+      <label htmlFor={emailId}>{t("Email")}</label>
       <input autoComplete="email" defaultValue={email} id={emailId} maxLength={160} name="email" type="email" />
       <button className="account-save" type="submit">
-        Save
+        {t("Save")}
       </button>
       {notice ? <p className="pub-account-note">{notice}</p> : null}
     </form>
@@ -199,11 +203,12 @@ function PictureField({
   onPick: (file: File) => Promise<void>;
   onRemove?: () => void;
 }) {
+  const { t } = useLocale();
   const inputId = useId();
   const preview = safeAvatar(avatarUrl);
   return (
     <div className="account-picture">
-      <span className="pub-menu-label">Profile picture</span>
+      <span className="pub-menu-label">{t("Profile picture")}</span>
       <div className="pub-picture-row">
         {preview ? (
           <img alt="" className="account-avatar" src={preview} />
@@ -213,7 +218,7 @@ function PictureField({
           </span>
         )}
         <div className="account-picture-actions">
-          <label aria-label="Choose picture" className="account-picture-icon" htmlFor={inputId} title="Choose picture">
+          <label aria-label={t("Choose picture")} className="account-picture-icon" htmlFor={inputId} title={t("Choose picture")}>
             <UploadIcon />
           </label>
           <input
@@ -226,7 +231,7 @@ function PictureField({
             type="file"
           />
           {onRemove && preview ? (
-            <button aria-label="Remove picture" className="account-picture-icon" onClick={onRemove} title="Remove picture" type="button">
+            <button aria-label={t("Remove picture")} className="account-picture-icon" onClick={onRemove} title={t("Remove picture")} type="button">
               <TrashIcon />
             </button>
           ) : null}
